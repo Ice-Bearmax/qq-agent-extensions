@@ -1,0 +1,31 @@
+{
+  "id": "open-question",
+  "name": "没结论的事（主动提问台账）",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "把「群里聊过但一直没搞明白 / 没下结论」的事记进本地台账，可查、可了结。模型在对话里主动调工具记录，不额外跑模型。注意：下游「主动向人提问」默认关着，关着时这些条目只是一份台账，不会被主动提起。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "requires": [],
+  "settings": {
+    "defaultLimit": 20
+  },
+  "configSchema": {
+    "defaultLimit": {
+      "type": "number",
+      "label": "默认返回几条",
+      "description": "list 没指定 limit 时返回的条数，默认 20。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "open-question-playbook",
+        "title": "没结论的事（记进台账，可查可了结）",
+        "priority": 46,
+        "content": "当群里聊到某件事、但**始终没下结论 / 你没搞明白**（比如「那个 bug 到底谁修的」「到底是 A 还是 B 说的」），用 `open_question` 的 add 记下来：text 写清楚是啥事，topic 写话题词，whoMightKnow 写你觉得最可能知道的人（按群里昵称）。\n\n什么时候记：① 你被问了但答不上来；② 群友讨论到一个没结论的岔口；③ 你发现之前记过但忘了。别记已经有明确答案的事、别记玩笑。\n\n主人问「你记了哪些没搞明白的事」用 list 列给他；某件事后来搞清楚了（或主人说删了它）用 resolve / remove。这只是后台台账，别主动念出来。\n\n**关于主动提问**：这件事的下游（到点挑一条去问人）受「主动向人提问」开关管着，默认是关的。关着的时候你记下的东西只是台账，不会有谁替你去问 —— 工具返回里每次都会写明当前是开还是关，以它为准。"
+      }
+    ]
+  }
+}

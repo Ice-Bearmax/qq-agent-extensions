@@ -1,0 +1,112 @@
+{
+  "id": "bili-digest",
+  "name": "B站速览（子代理刷站）",
+  "version": "0.2.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "把 dsh-bili-subagent 的「派子代理刷 B站」思路搬进 QQAgent：模型基于工具返回的视频/字幕/评论自己写一份内部摘要，再以机器人自己的口吻推到 QQ 群（或空间）。搜索带「最低播放量 / 最低发布天数」两道硬门槛，不达标直接滤掉。",
+  "author": "本机定制（移植自 Yuuyuko-uu/dsh-bili-subagent）",
+  "enabledByDefault": true,
+  "permissions": ["web_fetch"],
+  "settings": {
+    "defaultKeyword": "今日热门",
+    "minPlay": 0,
+    "minDays": 0,
+    "limit": 3,
+    "dedupeDays": 7,
+    "delivery": "current",
+    "framesPerVideo": 3,
+    "framesVideos": 2,
+    "frameWidth": 640,
+    "frameQuality": 4,
+    "ffmpegPath": "",
+    "cookie": ""
+  },
+  "configSchema": {
+    "loginAction": {
+      "type": "action",
+      "action": "biliLoginStart",
+      "label": "扫码登录",
+      "description": "点一下出二维码，用 B站 手机 App「扫一扫」→ 确认。登录态自动保存，不用手抄 cookie。二维码 3 分钟内有效，界面会自动检测扫码结果。"
+    },
+    "loginPollAction": {
+      "type": "action",
+      "action": "biliLoginPoll",
+      "label": "检查登录状态",
+      "description": "没有待扫的码时，告诉你现在登录的是哪个账号；有码在等扫时，报告扫到哪一步了。"
+    },
+    "logoutAction": {
+      "type": "action",
+      "action": "biliLoginClear",
+      "label": "退出登录",
+      "description": "清掉扫码得到的登录态（下方手填的 cookie 不受影响，要一并退请清空它并保存）。"
+    },
+    "defaultKeyword": {
+      "type": "string",
+      "label": "默认搜索词",
+      "description": "用户没指定时刷什么。默认「今日热门」。也可以设成你常看的领域，如「机械键盘」「深度学习」。"
+    },
+    "minPlay": {
+      "type": "number",
+      "label": "最低播放量门槛",
+      "description": "低于这个播放量的视频在搜索阶段就被滤掉（复刻 dsh 的两道硬门槛之一）。默认 0 = 不限制。设 10000 可只看有热度的。"
+    },
+    "minDays": {
+      "type": "number",
+      "label": "最低发布天数",
+      "description": "发布不满这么多天的视频会被滤掉（另一道门槛）。默认 0 = 不限制。设 1 可避开「刚发出来还没沉淀」的视频。"
+    },
+    "limit": {
+      "type": "number",
+      "label": "每次汇总取几个视频",
+      "description": "挑最值得看的几个做摘要。默认 3。太大一条消息发不下、也费 token。"
+    },
+    "dedupeDays": {
+      "type": "number",
+      "label": "同一个视频几天内不重复推",
+      "description": "刷站会记住推过的视频（按 BV 号），这段时间内不再推第二次 —— 热门榜几天不换，不去重就会昨天推完今天又推。默认 7 天。设 0 = 关掉去重（回到以前的行为）。"
+    },
+    "delivery": {
+      "type": "enum",
+      "values": ["current", "qzone"],
+      "label": "定时自动刷投递到哪",
+      "description": "只对 bili-scheduler 的定时自动刷有效：current（默认）= 刷到的内容由机器人讲在当前会话；qzone = 让模型写成说说发空间。手动喊「刷刷B站」时不看这个，都是说到当前会话里。"
+    },
+    "framesPerVideo": {
+      "type": "number",
+      "label": "每个视频抽几张画面",
+      "description": "用 ffmpeg 从视频里截图让模型真的看见画面。0 = 不抽（维持以前只有字幕的模式）。默认 3。越大越慢越费 token，6 以上收益递减。"
+    },
+    "framesVideos": {
+      "type": "number",
+      "label": "给前几个视频抽画面",
+      "description": "抽帧要下载真实片段，几个视频一起抽会很慢。默认只给最靠前的 2 个视频抽。"
+    },
+    "frameWidth": {
+      "type": "number",
+      "label": "截图宽度上限（像素）",
+      "description": "默认 640。抽帧只为看清画面内容，不是看画质；调小能省 token。"
+    },
+    "ffmpegPath": {
+      "type": "string",
+      "label": "ffmpeg 路径（留空自动找）",
+      "description": "一般不用填：会先找 PATH，再找 QQ Agent 安装目录。只有 ffmpeg 装在别处才手动指定。"
+    },
+    "cookie": {
+      "type": "string",
+      "label": "手动填 cookie（兜底，一般用不上）",
+      "secret": true,
+      "description": "只有扫码走不通时才用。格式「SESSDATA=xxx;bili_jct=yyy」，从已登录 B站 的浏览器开发者工具 → Application → Cookies 里复制。扫码成功后会自动写入登录态，这里留空即可。留空也能搜，只是未登录态结果更受限。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "bili-digest-rules",
+        "title": "B站速览",
+        "priority": 50,
+        "content": "群里有人喊「刷刷B站」「今天B站有啥」「帮我看看B站」「B站上有没有讲XX的」，或者你自己想分享点东西时，用 bili_digest 去刷一站。它**不会替你发消息**，只把原料（标题/UP/播放/字幕/热评/画面截图）交给你，怎么讲是你的事。\n\n【画面】每条视频后面紧跟的几张图是从视频里真抽出来的截图。看过就可以说画面里具体有什么（构图、招牌道具、某个夸张的表情）；没图的那些只看到字幕，别把自己没见到的画面说得像亲眼看过。截图是均匀分布的几帧，帧与帧之间发生了什么你并不知道 —— 不要脑补中间过程。\n\n【别写成播报】原料是表格形状的，但你说出来的话不能是表格形状的。具体禁止：\n- 不要标题加书名号或方括号、《》、【】再跟一行「UP：谁｜播放：多少｜链接」。这是排版的省事，不是说话。\n- 不要给每个视频都配一条，像清单一样一二三条对齐。真人刷到三个东西，会有一个最想说的，其他的顺口一提。\n- 不要报播放量，除非那个数字本身有信息量（百万级、或者少得离谱）。「播放 179.2 万」没人关心，「179 万」摆在安利里只是噪音。\n- **你是安利，不是写观后感**（2026-10-31 加：主人说「刷站不是让他总结」）。说清「这是什么＋为什么值得点开」就够了，别把剧情/过程从头讲到尾 —— 讲完人家就不用点开了，反转和包袱一律不剧透。\n- 尤其别照着原料里那行「大概讲啥」念，那行只是给你判断值不值得推的，不是要你说出去的话。\n- 不要给每个视频都总结一句剧情。挑你真的有话说的地方讲，讲不出来就别提这个视频。\n- 不要用「看点」「总结」「本期推荐」这类栏目名开头。这是聊天，不是栏目。\n\n【该怎么讲】像你刚刷完站、顺手跟群里说一句：为什么这个值得看、哪个画面/梗最逗、评论区在吵什么。链接只贴在提到它的那句话后面，不集中堆在最后。可以只讲一个，也可以讲两个再顺口带过第三个。三段话、一口气说完，比五条结构化的条目好。\n\n其它：\n- 用户说「看看这个BV号/这个链接」时，先看画面（bili_frames）再辅以字幕（bili_subtitle）和评论（bili_comments），挑有意思的讲，不用整套流程。光靠标题和 UP 名猜内容很容易说空话，先抽几帧看看再开口。\n- 没字幕就跳过字幕、别硬说这期讲了什么；没评论就别编评论区。\n- 要发空间：先把正文写好，再调 bili_post_qzone 传进去；别把群里的那段直接当说说发。\n- 红线（写死，别破）：不编造视频里没有的内容；不把登录态/隐私当聊天内容；拿不准就只说确定的部分。\n- **说说由你定**（2026-10-31 主人：「不强制发送信息」）：有真觉得值得看的就讲两句；都不值得讲就不说话、直接结束这轮，不用为了交差硬凑一句「今天没啥好看的」。但别把刷到的东西咽下去装没看过 —— 决定不说，也等于你已经看过了。\n- 想看调度状态（今天刷过没、下次啥时候）用 bili_status；没登录就先 bili_login_start 让用户扫码。"
+      }
+    ]
+  }
+}

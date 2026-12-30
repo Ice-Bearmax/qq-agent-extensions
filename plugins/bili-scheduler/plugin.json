@@ -1,0 +1,107 @@
+{
+  "id": "bili-scheduler",
+  "name": "B站定时刷站调度",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "bili-digest 的确定性搭档：按「谷时窗口 / 每天上限 / 最小间隔」定时触发，并在调度层做两道硬门槛（最低播放量 / 最低发布天数）的机械筛选，不浪费 token。到点后自唤醒目标会话并注入触发语 —— 两种刷法：digest=用 bili_digest 拉原料写安利；watch=用 bili_watch 把一个视频连续看完（看完自动点赞）、有话说就 bili_watch_comment 锐评（2026-11-23 新增）。默认关闭，开启后才自动刷。",
+  "author": "本机定制",
+  "enabledByDefault": false,
+  "capabilities": [
+    "bili.duty-status"
+  ],
+  "settings": {
+    "enabled": false,
+    "scheduleMode": "allday",
+    "maxRunsPerDay": 0,
+    "minIntervalMin": 30,
+    "checkIntervalMin": 10,
+    "keyword": "今日热门",
+    "delivery": "none",
+    "minPlay": 0,
+    "minDays": 0,
+    "sendMode": "可发可不发",
+    "watchMode": "digest",
+    "targetChatKey": ""
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用自动刷",
+      "description": "默认关闭。开启后按下面的规则定时自动刷 B站并推送。关掉就只剩手动触发。"
+    },
+    "scheduleMode": {
+      "type": "enum",
+      "values": [
+        "offpeak",
+        "allday",
+        "manual"
+      ],
+      "label": "触发时段",
+      "description": "offpeak（默认）= 只在谷时窗口刷（工作日 12-14 点、18 点-次日 9 点、周末全天）；allday = 全天都行；manual = 只手动，不自动。"
+    },
+    "maxRunsPerDay": {
+      "type": "number",
+      "label": "每天最多刷几次（0 = 不设上限）",
+      "description": "0 = 不设上限（2026-12-11 主人要求，配合「半小时一次」时用）；填正整数则按该值封顶。⚠️ watch 模式下每次要看完整段视频（很吃 token），不设上限建议先把最小间隔调大。"
+    },
+    "minIntervalMin": {
+      "type": "number",
+      "label": "两次最小间隔（分钟）",
+      "description": "默认 30（半小时一次）。距上次「真的看完」不足这么久绝不重复触发。"
+    },
+    "checkIntervalMin": {
+      "type": "number",
+      "label": "检查周期（分钟）",
+      "description": "调度器多久看一眼「到点没」。默认 10。只做时间比较，不联网不花 token。调太大（如 30）会让半小时节奏被拖成 1 小时。"
+    },
+    "keyword": {
+      "type": "string",
+      "label": "自动刷的搜索词",
+      "description": "定时刷时搜什么。默认「今日热门」。"
+    },
+    "delivery": {
+      "type": "enum",
+      "values": [
+        "none",
+        "current",
+        "qzone"
+      ],
+      "label": "定时自动刷投递到哪（默认不投递）",
+      "description": "只对 bili-scheduler 的定时自动刷有效。none（默认）= **不投递**：定时那轮只做看片/点赞/锐评，不往群里也不往空间发任何消息；current = 刷到的内容由机器人讲在当前会话；qzone = 让模型写成说说发空间。手动喊「刷刷B站」不看这个，都是说到当前会话里。"
+    },
+    "minPlay": {
+      "type": "number",
+      "label": "最低播放量门槛",
+      "description": "自动刷时套用的硬门槛（和 bili-digest 设置独立）。默认 0 = 不限。"
+    },
+    "minDays": {
+      "type": "number",
+      "label": "最低发布天数",
+      "description": "自动刷时套用的硬门槛。默认 0 = 不限。"
+    },
+    "sendMode": {
+      "type": "enum",
+      "values": [
+        "可发可不发",
+        "强制发消息"
+      ],
+      "label": "发消息方式",
+      "description": "可发可不发（默认）= 到点去刷，但刷完没啥值得安利的就安静不说话；强制发消息 = 只要刷到了就一定发一条到群里/空间，不空着。"
+    },
+    "watchMode": {
+      "type": "enum",
+      "values": [
+        "digest",
+        "watch"
+      ],
+      "label": "刷站方式",
+      "description": "digest（默认/老行为）= 用 bili_digest 拉一轮原料，她写两句安利发群；watch = 挑一个视频用 bili_watch **从头到尾连续看完**（全片按步长采样，不是均匀抽几张），看完自动点个赞，有话说就用 bili_watch_comment 留一条**锐评**，群里想安利再顺带说两句。watch 明显更吃 token（一个 4 分钟视频约 60 帧图）。"
+    },
+    "targetChatKey": {
+      "type": "string",
+      "label": "固定发到哪个会话（空=自动挑）",
+      "description": "到点自唤醒时投递到哪个会话。留空（默认）= 自动挑「最近还有人说话」的群（6 小时内有动静）；填了就固定发这个 chatKey（例如 group:123456），不再自动挑。自唤醒被闸门拦住时会等下一轮，待办 15 分钟没被消费就作废。"
+    }
+  }
+}

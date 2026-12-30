@@ -1,0 +1,31 @@
+{
+  "id": "correction-learn",
+  "name": "被纠正即学（查看与清理）",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "后台会把「群友纠正机器人说法 → 该用的新说法」记进独立库。这个技能让主人和机器人能查看、删除、清空这些记录。第一阶段只记录不自动注入，误学零污染。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "requires": ["correction.learn"],
+  "settings": {
+    "defaultLimit": 20
+  },
+  "configSchema": {
+    "defaultLimit": {
+      "type": "number",
+      "label": "默认返回几条",
+      "description": "模型没指定 limit 时返回的纠错条数，默认 20。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "correction-learn-playbook",
+        "title": "纠正记录（查看与清理）",
+        "priority": 45,
+        "content": "后台会自动把「群友指出你某句话说得不对、并给出正确说法」记进一个独立库（不进长期记忆，先观察一阵再决定是否用于下次发言）。\n\n用 `correction-learn__learn` 工具：\n- 主人问「你记下过哪些纠正」「我教过你什么」「别再用 X 说法」时，mode=list 列出；\n- 主人要删某条用 mode=remove 传 id（list 的返回里有 id）；\n- 主人说「清空」「都忘了」用 mode=clear（可按群）。\n\n只是后台观察数据，不需要主动提起。主人没问就别翻。"
+      }
+    ]
+  }
+}

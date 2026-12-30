@@ -1,0 +1,133 @@
+{
+  "id": "tieba-social",
+  "name": "贴吧互动（看帖/回帖/点赞）",
+  "version": "0.4.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "贴吧看帖（富媒体图/语音/小视频）/回帖/楼中楼/点赞、搜吧、查自己的历史发帖回复、看谁赞了我与谁关注了我、签到与关注维护，并在群里发贴吧链接时自动下载楼层小视频发回 QQ（纯文字帖摘要默认关）。走客户端接口 + 签名，需 BDUSS；写操作独立开关 + 演练模式双保险。",
+  "author": "本机定制",
+  "enabledByDefault": true,
+  "capabilities": [
+    "media.download"
+  ],
+  "permissions": [
+    "web_fetch"
+  ],
+  "settings": {
+    "enabled": true,
+    "dryRun": true,
+    "commentEnabled": false,
+    "likeEnabled": false,
+    "dailyLimit": 20,
+    "maxChars": 200,
+    "mediaReadEnabled": true,
+    "readImageLimit": 6,
+    "readVoiceLimit": 3,
+    "readVideoEnabled": true,
+    "linkMediaForwardEnabled": true,
+    "tiebaLinkSummaryEnabled": false,
+    "accountWriteEnabled": false,
+    "accountDailyLimit": 30,
+    "autoFollowForumOnReply": false,
+    "autoFollowForumDailyMax": 5,
+    "bduss": ""
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用贴吧互动",
+      "description": "默认开。关掉后所有贴吧工具一律拒绝。"
+    },
+    "dryRun": {
+      "type": "boolean",
+      "label": "演练模式（只看不真发）",
+      "description": "默认开：回帖/点赞只返回「本来要发什么」，不真的请求贴吧。调稳了再关。"
+    },
+    "commentEnabled": {
+      "type": "boolean",
+      "label": "允许回帖",
+      "description": "默认关。打开后 tieba_comment 才会真发（仍受演练模式与每日上限约束）。"
+    },
+    "likeEnabled": {
+      "type": "boolean",
+      "label": "允许点赞",
+      "description": "默认关。打开后 tieba_like 才会真点。点赞也占用贴吧的接口频次，别调太猛。"
+    },
+    "dailyLimit": {
+      "type": "number",
+      "label": "每天最多回几帖",
+      "description": "默认 20。贴吧对同账号连发很敏感，超了容易触发验证码。0 = 不限（不建议）。"
+    },
+    "maxChars": {
+      "type": "number",
+      "label": "单条回复长度上限",
+      "description": "默认 200 字。贴吧回复一句话就够，太长反而像刷帖。"
+    },
+    "bduss": {
+      "type": "string",
+      "label": "贴吧登录态（BDUSS）",
+      "description": "浏览器登录 tieba.baidu.com → F12 → Application → Cookies → tieba.baidu.com → 复制 BDUSS 的值。这里是 HttpOnly cookie，只能手工取。已 gitignore，不会外传。",
+      "secret": true
+    },
+    "mediaReadEnabled": {
+      "type": "boolean",
+      "label": "读帖看懂图片/语音/视频",
+      "description": "默认开。打开后 tieba_read 会把楼层里的图片直接给模型看、语音用本地 SenseVoice 转文字、小视频抽帧+听音轨；关掉后完全退回纯文字读帖。"
+    },
+    "readImageLimit": {
+      "type": "number",
+      "label": "单次读帖最多看几张图",
+      "description": "默认 6 张（含视频抽帧），超出的只标位置不下载，防止图片太多爆 token。"
+    },
+    "readVoiceLimit": {
+      "type": "number",
+      "label": "单次读帖最多听几条语音",
+      "description": "默认 3 条。语音走本地转写不占 API 费，但会多花几秒转写时间。"
+    },
+    "readVideoEnabled": {
+      "type": "boolean",
+      "label": "读帖展开楼层小视频",
+      "description": "默认开。单次最多展开 1 个小视频（抽 3 帧画面 + 听前 2 分钟音轨），防止一帖全是视频把读帖拖慢。"
+    },
+    "linkMediaForwardEnabled": {
+      "type": "boolean",
+      "label": "群友甩贴吧链接自动发视频",
+      "description": "默认开。群里出现 tieba.baidu.com/p/xxx 链接且帖子里有楼层小视频时，自动下载 mp4 发到群里。同帖同群有冷却与每小时总量上限。"
+    },
+    "tiebaLinkSummaryEnabled": {
+      "type": "boolean",
+      "label": "贴吧纯文字链接自动回摘要",
+      "description": "默认关。关掉时群里的纯文字贴吧链接交给模型自己读帖回应，避免模型回复与摘要撞话；打开后没有小视频的链接会自动发一段简短摘要。"
+    },
+    "accountWriteEnabled": {
+      "type": "boolean",
+      "label": "允许账号自助写操作（签到/关注/回粉）",
+      "description": "默认关。签到（tieba_sign）、关注/取关吧（tieba_forum_follow）、关注/回粉用户（tieba_follow_user）必须打开此开关才执行，且仍受演练模式 dryRun 约束（注意：当前线上 dryRun=false，所以开此开关即真写，请谨慎）。取关操作还必须 confirm=true。"
+    },
+    "accountDailyLimit": {
+      "type": "number",
+      "label": "账号自助写操作每日上限",
+      "description": "默认 30 次/天，相邻两次至少间隔 5 秒；遇到贴吧「操作太频繁」立即提前停止当批签到。"
+    },
+    "autoFollowForumOnReply": {
+      "type": "boolean",
+      "label": "回帖遇未关注限制时自动关注该吧",
+      "description": "默认关。开启后，回复/楼中楼若被「未关注本吧/仅本吧会员可回」拒绝，会自动关注当前帖子所在的吧并重试一次回复（只关注、从不取关，与账号自助写总开关相互独立，签到/取关工具仍需 accountWriteEnabled）。等级限制或风控错误不会触发关注。"
+    },
+    "autoFollowForumDailyMax": {
+      "type": "number",
+      "label": "每天最多自动关注几个吧",
+      "description": "默认 5 个/天，防止一天关注过多吧触发贴吧风控。与账号写操作共享每日 30 次总上限与 5 秒间隔。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "tieba-social-rules",
+        "title": "贴吧互动",
+        "priority": 54,
+        "content": "有人在群里发了贴吧链接、或者问你「那个吧最近在聊什么」，可以用贴吧工具：\n\n【看】tieba_threads 列某个吧的帖子，tieba_read 读一个帖的楼层和楼中楼。读的时候把 pid 记下来 —— 回帖和点赞都要用。楼层里的图片、语音、小视频会自动展开给你看/听：文字里的 `[图#k]` 指随后系统附给你的第 k 张图；`🔊语音：「…」` 是吧友语音的本地转写（带同音错字属正常，别逐字纠正人家口音）。收件箱 tieba_inbox 看「谁回复了我 / 谁 @ 了我」，「上下文」里能看到完整前情再决定怎么接；tieba_inbox 传 kind=agree 看「谁赞了我」（带对方 portrait 和点赞内容）、kind=fans 看「谁关注了我」（带是否已回粉）。\n\n【搜吧与看自己】想知道有没有某个吧、确认准确吧名用 tieba_search_forum(query)。想知道自己最近在贴吧说过什么、或者回帖前确认是不是已经回过某个帖，用 tieba_my_posts（filter=all/thread/reply），别凭印象编自己的历史发言。\n\n【账号自助维护】签到用 tieba_sign（fname 或 fnames，一次最多 10 吧）；关注/取关吧用 tieba_forum_follow；回粉/关注/取关用户用 tieba_follow_user（portrait 从收件箱结果里拿，不能用 uid）。这三个写工具都受 accountWriteEnabled（默认关）和演练模式约束：工具返回「演练模式」或「开关关着」时，只是没执行，不代表你已经关注/签到成功了，回复别人时要照实说。取关必须 confirm=true。\n\n【回】tieba_comment 回一层。**只对刚读过的帖子用**，并且要具体：对着某一层、某句话回应，别写「顶」「支持」「学习了」这种没信息量的。也别总结整帖内容（那是播报，不是回帖）。\n\n【回楼中楼】tieba_reply 是回到**某一层下面的讨论里**，不是新起一层。pid 是要回到哪一层，spid 是那一层里具体要接话的那条楼中楼（回整层就不填）。内容要接得上对方那句具体的话，不要说「同意」「说得好」；工具会自动加「回复 @某某 :」前缀，正文里不用再写。\n\n【赞】tieba_like 给某一层点赞，pid 从 tieba_read 里拿。同一层点过一次就别再点。\n\n【边界】回帖和点赞都是公开动作，所有人都看得见。默认是演练模式（只生成不发送），工具返回里会写明是真发还是演练 —— 别自己猜。没什么想说的就别回，不用为了完成任务硬凑一句。\n\n【别做的】不要一次性回很多帖；不要在同一个帖里连发（工具栏会拦，同帖 5 分钟）；不要回带有明显争议/引战性质的帖子。"
+      }
+    ]
+  }
+}

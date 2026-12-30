@@ -1,0 +1,295 @@
+{
+  "generatedAt": "2026-12-30T06:49:06.929Z",
+  "publicRepo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git",
+  "upstreamBackupMirror": "https://github.com/sabercomo/qq-agent-backup.git",
+  "note": "K0nd1us/QQ-agent currently returns Repository not found; upstreamBackupMirror is used as a community reference.",
+  "plugins": {
+    "account-pool": {
+      "version": "1.0.0",
+      "author": "unknown",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "affinity": {
+      "version": "1.2.0",
+      "author": "QQ Agent 用户",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "ai-status": {
+      "version": "1.5.6",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "bili-scheduler": {
+      "version": "0.1.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "cache-stability": {
+      "version": "1.0.0",
+      "author": "unknown",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "conversation-memory": {
+      "version": "1.4.1",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "correction-learning": {
+      "version": "1.0.0",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "daily-selftest": {
+      "version": "0.1.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "emotion": {
+      "version": "1.0.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "friend-gate": {
+      "version": "3.5.0",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "hot-trend-tracker": {
+      "version": "1.1.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "icebreak": {
+      "version": "1.0.0",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "opportunity-scheduler": {
+      "version": "0.1.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "persona-picker": {
+      "version": "1.0.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "poke-rage": {
+      "version": "1.3.1",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "qq-ai-sing": {
+      "version": "1.4.0",
+      "author": "QQ Agent User",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "sleep-mode": {
+      "version": "1.1.1",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "soul": {
+      "version": "1.0.0",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "tieba-scheduler": {
+      "version": "0.1.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "video-frames": {
+      "version": "1.0.0",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    }
+  },
+  "skills": {
+    "api-beggar": {
+      "version": "1.5.0",
+      "author": "QQ Agent 用户",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "api-tts": {
+      "version": "1.8.3",
+      "author": "QQ Agent User",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "bili-comment": {
+      "version": "0.1.0",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "bili-digest": {
+      "version": "0.2.0",
+      "author": "本机定制（移植自 Yuuyuko-uu/dsh-bili-subagent）",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git",
+      "upstreamRef": "https://github.com/Yuuyuko-uu/dsh-bili-subagent.git",
+      "relation": "ported-from"
+    },
+    "bili-dynamic": {
+      "version": "0.1.0",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "bili-watch": {
+      "version": "0.3.0",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "canghai": {
+      "version": "0.1.0",
+      "author": "canghai",
+      "source": "linked-repo",
+      "repo": "https://github.com/Ice-Bearmax/canghai.git",
+      "relation": "self-repo"
+    },
+    "correction-learn": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "diary": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "dsh-bridge": {
+      "version": "1.3.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "event-stats": {
+      "version": "1.1.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "group-lexicon": {
+      "version": "1.0.0",
+      "author": "local",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "hot-trends": {
+      "version": "1.0.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "inner-loop": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "meme-pic": {
+      "version": "1.1.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "memory-recall": {
+      "version": "1.2.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "open-question": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "persona-evolution": {
+      "version": "1.1.0",
+      "author": "local",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "qzone-post": {
+      "version": "2.5.1",
+      "author": "Kondius",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "see-screen": {
+      "version": "1.0.0",
+      "author": "QQ Agent User",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "self-agenda": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "smart-image": {
+      "version": "2.1.0",
+      "author": "unknown",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "soul-recall": {
+      "version": "1.0.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "speech-to-text": {
+      "version": "1.0.0",
+      "author": "QQ Agent User",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "text-to-image": {
+      "version": "1.5.0",
+      "author": "QQ Agent",
+      "source": "upstream-external",
+      "upstreamRef": "https://github.com/sabercomo/qq-agent-backup.git"
+    },
+    "tieba-social": {
+      "version": "0.4.0",
+      "author": "本机定制",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    },
+    "whale-memes": {
+      "version": "1.1.0",
+      "author": "本地自建",
+      "source": "self",
+      "repo": "https://github.com/Ice-Bearmax/qq-agent-extensions.git"
+    }
+  }
+}

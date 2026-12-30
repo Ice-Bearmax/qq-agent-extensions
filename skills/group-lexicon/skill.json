@@ -1,0 +1,64 @@
+{
+  "id": "group-lexicon",
+  "name": "群内说法自学习",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "把群里特有的说法（黑话、别称、缩写、内部代号）自己学下来并写进提示词，不用人手改 prompt。有人把 token 叫「大白饭」，它第一次听见会记下，之后就能听懂、也能跟着用；遇到不懂的词会主动记或顺着字面聊，不会装懂。",
+  "author": "local",
+  "enabledByDefault": true,
+  "capabilities": [],
+  "requires": [],
+  "settings": {
+    "enabled": true,
+    "autoLearn": true,
+    "useLLM": false,
+    "learnCooldownMin": 20,
+    "injectMax": 6,
+    "minConf": 0.7,
+    "alwaysHint": true,
+    "resetAll": false
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用群内说法自学习",
+      "description": "总开关。关掉后不再从聊天里学新词、也不再往提示词里注入；已学的词留在磁盘上不删，重新打开即恢复。"
+    },
+    "autoLearn": {
+      "type": "boolean",
+      "label": "自动从聊天里学（本地、不花 token）",
+      "description": "开着时会从句式里认词：「把 token 叫大白饭」「大白饭就是 token」「大白饭（token）」。零成本，只认比较硬的句式，宁可漏不肯错。"
+    },
+    "useLLM": {
+      "type": "boolean",
+      "label": "允许模型兜底推断（花少量 token）",
+      "description": "默认关。没有明确解释、但上下文能推断时，让模型从最近对话里抽。实测当前主模型（Qwen3.8-Flash-Next）会思考几十秒、甚至把 token 预算吃光，所以默认关掉；换成快的非推理模型（如 deepseek-flash 系列）再打开才划算。出现超时/空正文会自动熔断 6 小时。"
+    },
+    "learnCooldownMin": {
+      "type": "number",
+      "label": "模型学习的冷却（分钟）",
+      "description": "两次「让模型抽说法」之间至少隔多久，默认 20。调小更灵敏也更费 token；调大更省。范围 1~240。"
+    },
+    "injectMax": {
+      "type": "number",
+      "label": "每轮最多带几个词",
+      "description": "默认 6。优先带「这一轮聊天里正好出现的词」，剩下的名额给最近常用的。调大更懂群，但每轮都占 token。范围 0~12。"
+    },
+    "minConf": {
+      "type": "number",
+      "label": "注入置信度门槛 0.5~0.95",
+      "description": "默认 0.7。只被句式抓到一次的候选（0.6）不会注入，等它出现第二次才生效 —— 这样不会把「我 = 不想去」当成黑话。"
+    },
+    "alwaysHint": {
+      "type": "boolean",
+      "label": "常驻「遇到新说法就记」的提示",
+      "description": "默认开。提示词里会固定带一句「拿不准的说法就记下来」，这是它自我更新的入口。关掉能省几十字，但学新词会明显变慢。"
+    },
+    "resetAll": {
+      "type": "boolean",
+      "label": "清空所有已学说法",
+      "description": "临时开关：打开并保存后，下次对话会把所有群的词表清空（不影响聊天记忆和性格）。清完请关回去。"
+    }
+  }
+}

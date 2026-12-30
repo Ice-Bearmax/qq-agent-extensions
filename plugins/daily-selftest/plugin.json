@@ -1,0 +1,35 @@
+{
+  "id": "daily-selftest",
+  "name": "每日自检",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "每天凌晨自动跑一遍核心自检（额度口径 / 面板不外泄 / B站调度器），结果写 data/logs/selftest-YYYY-MM-DD.log，并保留最近一次结果供查询。自检在子进程里跑（ELECTRON_RUN_AS_NODE），崩了不影响机器人本体。默认每天 4:00。",
+  "author": "本机定制",
+  "enabledByDefault": true,
+  "capabilities": [
+    "selftest.last-result"
+  ],
+  "settings": {
+    "enabled": true,
+    "hour": 4,
+    "scripts": ""
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用每日自检",
+      "description": "默认开。关掉后不再自动跑（仍可手工 node 跑脚本）。"
+    },
+    "hour": {
+      "type": "number",
+      "label": "每天几点跑（0~23）",
+      "description": "默认 4（凌晨 4:00）。进程重启后会重新按这个点排期，不会漏也不会重复。"
+    },
+    "scripts": {
+      "type": "string",
+      "label": "自检清单（留空=默认三项）",
+      "description": "逗号分隔的脚本相对路径（相对 resources/app），例如 scripts/token/QQAgent-额度告急自检.mjs,test/xxx.test.mjs。留空 = 默认跑「额度告急 + 额度面板不外泄 + B站调度器自唤醒」这三项快/本地自检。放 test/ 下的会自动加 --test。"
+    }
+  }
+}

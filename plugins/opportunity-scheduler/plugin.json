@@ -1,0 +1,82 @@
+{
+  "id": "opportunity-scheduler",
+  "name": "机会调度器（主动找事做）",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "让小鲸鱼「自己决定要不要找事做」：每个会话按随机间隔（浏览类45-90/游戏类110-180分钟）排期，到点掷骰子（默认55%命中）；命中就唤醒她并注入「现在是HH:mm…什么都不做也行」的机会提示，不中则悄无声息重排下一次。禁止固定cron/整点，间隔必须随机，否则像闹钟。默认「群聊优先」：私聊机会到点时若还有群可发就让位，私聊每天最多1次；可切「仅群聊」或「全部会话」。默认关闭。",
+  "author": "本机定制",
+  "enabledByDefault": false,
+  "settings": {
+    "enabled": false,
+    "hitP": 0.55,
+    "dailyMax": 6,
+    "browseIntervalMin": [45, 90],
+    "gameIntervalMin": [110, 180],
+    "platforms": ["B站", "微博", "贴吧"],
+    "chats": [],
+    "sendMode": "可发可不发",
+    "chatScope": "群聊优先",
+    "privateYieldRate": 0.8,
+    "privateDailyMax": 1
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用机会调度",
+      "description": "默认关闭。开启后小鲸鱼会自己找机会找事做（按随机间隔，不是闹钟）。"
+    },
+    "hitP": {
+      "type": "number",
+      "label": "命中概率 P",
+      "description": "每次到点掷骰子的命中概率，默认 0.55。不中就不计入当天次数、悄无声息排下一次。"
+    },
+    "dailyMax": {
+      "type": "number",
+      "label": "每天每会话最多几次",
+      "description": "默认 6。防止一个会话一天被唤起太多次。"
+    },
+    "browseIntervalMin": {
+      "type": "array",
+      "label": "浏览类间隔（分钟）[下限,上限]",
+      "description": "默认 [45,90]。"
+    },
+    "gameIntervalMin": {
+      "type": "array",
+      "label": "游戏类间隔（分钟）[下限,上限]",
+      "description": "默认 [110,180]。"
+    },
+    "platforms": {
+      "type": "array",
+      "label": "可去逛的平台",
+      "description": "命中时随机挑一个写进机会提示，默认 [B站,微博,贴吧]。"
+    },
+    "chats": {
+      "type": "string",
+      "label": "限定会话（逗号分隔，空=全部）",
+      "description": "只对这些 chatKey 做机会调度，例如 group:123,group:456；留空则对所有会话生效。填了以后仍受「优先发哪种会话」约束。"
+    },
+    "chatScope": {
+      "type": "enum",
+      "label": "优先发哪种会话",
+      "values": ["群聊优先", "仅群聊", "全部会话"],
+      "description": "群聊优先（默认）：私聊机会到点时，若还有群当天额度没用完、也没被自说自话闸挡住，就按让位比例把这次机会让给群（不计数、不唤醒）；群里全没戏时私聊才走，且每天最多 privateDailyMax 次、排期间隔是群的 2 倍。仅群聊：私聊完全不排期。全部会话：回到旧行为，群私聊一视同仁。"
+    },
+    "privateYieldRate": {
+      "type": "number",
+      "label": "私聊让位给群的比例",
+      "description": "0~1，默认 0.8。仅「群聊优先」生效：有群可发时，私聊机会按这个比例让位。设 1 = 群还有额度时绝不私聊；设 0 = 不让位（但仍受私聊每天次数上限）。"
+    },
+    "privateDailyMax": {
+      "type": "number",
+      "label": "私聊每天最多几次",
+      "description": "默认 1。仅「群聊优先」生效；群仍用上面的「每天每会话最多几次」。设 0 = 私聊完全不主动发。"
+    },
+    "sendMode": {
+      "type": "enum",
+      "label": "发消息方式",
+      "values": ["可发可不发", "强制发消息"],
+      "description": "「可发可不发」：命中骰子后唤醒她，但她可以真的什么都不做（回复 [SILENT] 即静默，不占用一次发言）；「强制发消息」：命中即必然发言。默认可发可不发，贴合角色卡「给选项不给命令、明确写什么都不做也行」的设定。"
+    }
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "id": "self-agenda",
+  "name": "自己的小本本",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "给自己记一本「还没办完的事」：答应过别人的、聊到一半没结论的、自己想知道或想做的。每轮把小本本摘要放进提示词，主动心跳里会挑一条到期的事叫醒自己去推进——要求真调工具去查/去做，做完自己划掉，查不到就直说做不到。默认只有记账与提醒生效，主动推进通道需在配置里打开（proactive.agenda.enabled）。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "permissions": [],
+  "settings": {
+    "enabled": true,
+    "autoCapture": true,
+    "maxDigestItems": 3,
+    "maxItems": 300
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用小本本",
+      "description": "关掉后不再记账、不再注入摘要，主动推进通道也不会挑到条目。"
+    },
+    "autoCapture": {
+      "type": "boolean",
+      "label": "自动捡自己说过的承诺",
+      "description": "开着（推荐）：你发出「我待会查查 / 回头告诉你」这类话时，自动记成一条待跟进，不用你手动调工具。关掉则完全靠你自己调 agenda_add。"
+    },
+    "maxDigestItems": {
+      "type": "number",
+      "label": "每轮提示词里最多列几条",
+      "description": "默认 3 条。列多了会稀释系统提示，也会让每轮都在念同一批旧事。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "self-agenda-rules",
+        "title": "自己的小本本",
+        "priority": 41,
+        "content": "【自己的小本本】你有一本只属于自己的待办：`agenda_add` / `agenda_list` / `agenda_done` / `agenda_note` / `agenda_drop`。\n该记的只有三类：① 答应过别人、或聊到一半没结论、过后该回头给个交代的事（kind=followup）；② 你自己想知道、一直没去查的事（kind=curiosity）；③ 你自己想做成、需要分几步推进的事（kind=goal）。当场记一笔，别等别人提醒。\n不该记的：流水账、别人的闲话、已经说完的事、纯情绪吐槽、一次性就能答完的问题。\n小本本不是任务清单，不用向群里汇报「我记下了」。看到摘要里有旧事，有空就自己往下推一步：该查就真调工具去查，该做就真去做；做完用 `agenda_done` 划掉，只推进了一步用 `agenda_note` 记进展，发现不值得做了用 `agenda_drop`。\n⚠️ 别只在群里说一句「我待会看看」「回头告诉你」就算交差 —— 要么当时就记下来、要么当场就办；做不到就直说做不到，不要装答应。"
+      }
+    ]
+  }
+}

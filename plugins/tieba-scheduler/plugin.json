@@ -1,0 +1,85 @@
+{
+  "id": "tieba-scheduler",
+  "name": "贴吧定时刷吧调度",
+  "version": "0.1.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "tieba-social 的确定性搭档：按「时段 / 每天上限 / 最小间隔」定时去某个吧转一圈，到点自唤醒目标会话并注入触发语。它只管「多久去一次」，看帖、回帖、点赞由 skills/tieba-social 执行（那边另有每日 20 条发言上限与同帖 5 分钟间隔）。默认关闭，开启后才自动刷。",
+  "author": "本机定制",
+  "enabledByDefault": false,
+  "capabilities": [
+    "tieba.duty-status"
+  ],
+  "settings": {
+    "enabled": false,
+    "scheduleMode": "allday",
+    "maxRunsPerDay": 0,
+    "minIntervalMin": 60,
+    "checkIntervalMin": 10,
+    "fname": "奥斯卡",
+    "delivery": "none",
+    "sendMode": "可发可不发",
+    "targetChatKey": ""
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用自动刷吧",
+      "description": "默认关闭。开启后按下面的规则定时去贴吧转一圈。关掉就只剩手动触发（群友贴链接、或问你某个吧在聊什么）。"
+    },
+    "scheduleMode": {
+      "type": "enum",
+      "values": [
+        "allday",
+        "offpeak",
+        "manual"
+      ],
+      "label": "触发时段",
+      "description": "allday（默认）= 全天都可能触发；offpeak = 只在谷时窗口（工作日 12-14 点、18 点-次日 9 点、周末全天）；manual = 只手动，不自动。"
+    },
+    "maxRunsPerDay": {
+      "type": "number",
+      "label": "每天最多刷几次（0 = 不设上限）",
+      "description": "0（默认）= 不设上限，实际节奏由「两次最小间隔」决定。填正整数则按该值封顶。⚠️ 这里数的是「真的跑起来的轮次」（待办被消费才算），不是排班次数 —— 被档位闸拦下的轮次不占额度。"
+    },
+    "minIntervalMin": {
+      "type": "number",
+      "label": "两轮最小间隔（分钟）",
+      "description": "默认 60（一小时一次）。贴吧对同账号连续动作比 B站敏感，连发容易弹验证码，所以默认比 B站（30 分钟）松一倍。"
+    },
+    "checkIntervalMin": {
+      "type": "number",
+      "label": "检查周期（分钟）",
+      "description": "调度器多久看一眼「到点没」。默认 10，只做时间比较，不联网不花 token。调太大会把一小时的节奏拖成两小时。"
+    },
+    "fname": {
+      "type": "string",
+      "label": "刷哪些吧（多个用逗号分隔）",
+      "description": "多个吧自动轮转：优先挑最近没去过的吧，避免连着抽中同一个。填吧名不带「吧」字，例如「奥斯卡」或「奥斯卡,电影票房,原神,steam」。留空则不排班（tick 会跳过并记一行日志）。"
+    },
+    "delivery": {
+      "type": "enum",
+      "values": [
+        "none",
+        "current",
+        "qzone"
+      ],
+      "label": "定时刷的投递方式（默认不投递）",
+      "description": "只对定时自动刷有效。none（默认）= 不投递：这轮只读帖/回帖/点赞，不往群里也不往空间发任何消息；current = 刷到内容由机器人讲在当前会话；qzone = 让模型写成说说发空间。手动触发不看这个。"
+    },
+    "sendMode": {
+      "type": "enum",
+      "values": [
+        "可发可不发",
+        "强制发消息"
+      ],
+      "label": "发消息方式",
+      "description": "可发可不发（默认）= 刷完没啥值得讲的就安静（回 [SILENT]）；强制发消息 = 只要跑起来就一定发一条。delivery=none 时这一项不生效。"
+    },
+    "targetChatKey": {
+      "type": "string",
+      "label": "固定发到哪个会话（空=自动挑）",
+      "description": "到点自唤醒时投递到哪个会话。留空（默认）= 自动挑「6 小时内有动静」的群；填了就固定这个 chatKey（例如 group:123456）。自唤醒被档位闸拦住时待办 15 分钟过期作废。"
+    }
+  }
+}

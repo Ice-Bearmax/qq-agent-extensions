@@ -1,0 +1,12 @@
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+*.bak*
+.env
+*cookie*
+*secret*
+*credential*
+data/
+logs/

@@ -1,0 +1,80 @@
+{
+  "id": "whale-memes",
+  "name": "梗鲸表情包",
+  "version": "1.1.0",
+  "apiVersion": 1,
+  "category": "media",
+  "description": "让机器人从「梗鲸」（aigengtu.com）挑一张贴切的表情包发到当前会话：既能在自己这句话有情绪时主动配一张，也能由群友点名要图（可按关键词或角色挑）。图库是纯静态 JSON，免 Key、免配置，收录 1429 张蓝色大肥鱼（DeepSeek 鲸娘）与各路 AI 娘化梗图。发送前会先把原图下载下来校验真伪（这个图床在图不存在时返回的是 HTML 错误页，不校验就会发出裂图），并且同一个会话里不会重发同一张。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "capabilities": ["meme.pick"],
+  "permissions": ["web_fetch"],
+  "settings": {
+    "enabled": true,
+    "proactive": true,
+    "character": "auto",
+    "maxCount": 1,
+    "maxPerHour": 6,
+    "maxPerDay": 30,
+    "dedupe": true,
+    "preferOriginal": true,
+    "minShortSide": 200,
+    "refreshHours": 12
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用梗鲸表情包",
+      "description": "关掉之后这个技能注册的发送/翻图库工具会一起失效，机器人也不会再主动配图。"
+    },
+    "proactive": {
+      "type": "boolean",
+      "label": "允许主动配图",
+      "description": "开着：机器人自己那句话有情绪时，会主动配一张贴语气图。关掉后只有群友明确要图时才发。"
+    },
+    "character": {
+      "type": "enum",
+      "label": "默认角色",
+      "description": "机器人自己主动配图时优先从哪个角色里挑。auto = 按语气自己决定，不限定角色。（豆大妈 / Kimi娘 / 通义千问娘 / 智谱清言娘 / Gemini娘 / Grok娘 目前图库为空，选了会自动回到 auto。）",
+      "values": ["auto", "DeepSeek娘", "AI娘化", "Claude娘", "GPT娘"]
+    },
+    "maxCount": {
+      "type": "number",
+      "label": "一次最多发几张",
+      "description": "上限保护，防止刷屏。1~3，默认 1。"
+    },
+    "maxPerHour": {
+      "type": "number",
+      "label": "每个会话每小时最多几张",
+      "description": "按会话单独计算，默认 6。超过了要等到下一个小时。"
+    },
+    "maxPerDay": {
+      "type": "number",
+      "label": "每个会话每天最多几张",
+      "description": "按会话单独计算，默认 30。"
+    },
+    "dedupe": {
+      "type": "boolean",
+      "label": "同一会话不重发同一张",
+      "description": "开着（推荐）：同一个群/好友里发过的图不会重复发，直到图库里的可选项用完。关掉则每次都可能发到重复的。"
+    },
+    "preferOriginal": {
+      "type": "boolean",
+      "label": "优先发原图",
+      "description": "开着：发站内原图（更清晰，单张约 100KB~1MB）。关掉：发站点缩略图，省流量、发得更快，但清晰度低一些。"
+    },
+    "minShortSide": {
+      "type": "number",
+      "label": "清晰度下限（短边像素）",
+      "description": "优先挑短边不小于该值的图（默认 200）。都不达标时会放宽，不会因此发不出图；填 0 = 不限制。"
+    },
+    "refreshHours": {
+      "type": "number",
+      "label": "图库索引缓存时长（小时）",
+      "description": "图库索引会缓存到本地，默认 12 小时刷新一次，避免每次发图都拉一遍（索引约 530KB）。设 0 = 每次都用缓存不主动刷新。"
+    }
+  },
+  "prompt": {
+    "sections": []
+  }
+}

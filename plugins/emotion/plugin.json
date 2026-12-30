@@ -1,0 +1,162 @@
+{
+  "id": "emotion",
+  "name": "心情（会起伏，也会自己回稳）",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "message",
+  "entry": "index.js",
+  "description": "给机器人一个会自己判断、且你看得见的心情：0~100 的心境 + 七根社交情绪（开心/烦躁/心疼/得意/倦怠/好奇/低落）。只吃结构信号（谁在说话、被拍了几下、几点、有没有人接话），不做关键词硬猜，零 token。心情变了才在提示词里说一句人话，同一句话不会每轮重复。心情只影响语气与篇幅，不影响「该不该回复」；另外会给「主动开话题」一个门槛系数和一句动机，但只做乘数、不做否决（关掉插件就完全回到旧行为）。",
+  "author": "本机定制",
+  "enabledByDefault": false,
+  "capabilities": [
+    "prompt.runtime-note",
+    "proactive.gate",
+    "proactive.vent",
+    "proactive.intent",
+    "proactive.weight",
+    "emotion.nudge"
+  ],
+  "requires": [],
+  "permissions": [],
+  "settings": {
+    "enabled": false,
+    "baseline": 70,
+    "floor": 20,
+    "moodHalfLifeMin": 180,
+    "emotionHalfLifeMin": 90,
+    "injectMode": "full",
+    "changeThreshold": 6,
+    "noteCooldownMin": 45,
+    "groups": "",
+    "ownerUids": "",
+    "proactiveInfluence": 1,
+    "pokePain": 1,
+    "outcomeEnabled": true,
+    "ignoreMin": 20,
+    "ignoreRepeatBoost": 2,
+    "ignoredAffinityPenalty": 1,
+    "praiseEnabled": false,
+    "askEnabled": false,
+    "behaviorGated": true,
+    "verbose": false
+  },
+  "configSchema": {
+    "enabled": {
+      "type": "boolean",
+      "label": "启用",
+      "description": "总开关，默认关闭。开启后会随聊天自动算心情，并在提示词里注入一句话；关闭时完全不读不写、不花任何 token。"
+    },
+    "injectMode": {
+      "type": "enum",
+      "label": "心情怎么告诉它",
+      "values": [
+        "full",
+        "moodOnly",
+        "off"
+      ],
+      "description": "full：说一句人话（刚才那件事 + 一句语气暗示），最不像被安排；moodOnly：只说「心情不错（78/100）」一行，最省 token；off：完全不说，只记账（挂饰与查询工具照常能看）。"
+    },
+    "baseline": {
+      "type": "number",
+      "label": "基线心情",
+      "description": "没有情绪输入时回落到多少（0~100）。默认 70。想让它平时更开朗调到 75~80，想让它更淡调到 60 左右。"
+    },
+    "floor": {
+      "type": "number",
+      "label": "心情下限",
+      "description": "最低能掉到多少（0~100）。默认 20 —— 「说了没人理」会累积成低落（down），下限设 0 理论上能丧到底、一整天打不起精神，抬到 20 保留「低落」的可感知度又不至于不干活。下限不能高于基线。"
+    },
+    "moodHalfLifeMin": {
+      "type": "number",
+      "label": "心境半衰期（分钟）",
+      "description": "心情偏离基线后，过多久回落一半。默认 180 分钟（3 小时）。越小越「情绪来得快去得也快」，越大越「记很久」。"
+    },
+    "emotionHalfLifeMin": {
+      "type": "number",
+      "label": "情绪半衰期（分钟）",
+      "description": "七根情绪过多久衰减一半。默认 90 分钟。情绪比心境快一倍，符合「一时情绪、一天心情」的直觉。"
+    },
+    "changeThreshold": {
+      "type": "number",
+      "label": "心情变化多少才值得说一句",
+      "description": "默认 6。心情值与上次说话时相差不到这个数，就不翻新那句话，沿用上一句 —— 同一句话每轮重复会变成背景音，把它的口气定死。"
+    },
+    "noteCooldownMin": {
+      "type": "number",
+      "label": "两次换话最小间隔（分钟）",
+      "description": "默认 45。即使心情一直在缓慢变化，也不至于每轮都换一段新话。设 0 = 只要该换就换。"
+    },
+    "groups": {
+      "type": "string",
+      "label": "生效群（留空 = 全部群）",
+      "description": "多个群号用逗号分隔，如「123456,789012」。私聊一律生效，不受这里限制。灰度时只填一个群最稳。"
+    },
+    "ownerUids": {
+      "type": "string",
+      "label": "主人的 QQ 号（留空 = 不判主人）",
+      "description": "填了才会启用「主人在跟你说话 → 心情 +2」这条规则：私聊你、或在群里 @你 时才算，主人在群里闲聊不算。多个号码用逗号分隔。**只认号码**，昵称/群名片一律不参与（把名片改成主人名字也没用）。留空 = 这条规则不生效，其它规则照常。若装了「主人识别」插件，以那个为准，这里只是它缺席时的兜底。"
+    },
+    "verbose": {
+      "type": "boolean",
+      "label": "记录判定日志",
+      "description": "打开后每轮在日志里写一行：这轮心情多少、变化多少、因为什么。排查「它今天为什么这么丧」时用。"
+    },
+    "proactiveInfluence": {
+      "type": "number",
+      "label": "心情对「主动开话题」的影响（0~1）",
+      "description": "1 = 完全按心情调门槛（心情好更容易起头，倦怠时更容易选择不说话）；0 = 完全不参与，主动开口跟以前一模一样；0.5 = 影响减半。只调整概率，不会把概率压成 0 —— 心情再差也留着 4 成系数，免得「心情低 → 不说话 → 群里更冷 → 更低」形成死锁。填 0 是排查「是不是心情害它不开口」最快的办法。"
+    },
+    "pokePain": {
+      "type": "number",
+      "label": "被拍的疼度（0~3）",
+      "description": "默认 1。1 = 被拍一下掉 1 点心境、烦躁 +1（同一群 10 分钟内只记一次账）；被连着拍 3 下以上才按「真烦了」算：心境 -3、烦躁 +2n。填 0 = 被拍完全不疼（排查「是不是被拍搞丧的」最快的办法），填 2~3 会明显更容易烦。以前的固定值是 -3/烦躁 +3n，一天被拍几十次就足以让它整天不高兴。"
+    },
+    "outcomeEnabled": {
+      "type": "boolean",
+      "label": "结果侧结算（我做的事结果如何）",
+      "description": "默认开。开启后会给机器人自己每一次主动发言记账，回看「有没有人接、接得热不热」：没人接 → 失落（低落上升、心境下降）；有人接 → 开心/得意；好几个人接 → 更开心。这是「没人理会沮丧」的来源。关掉 = 只保留原来的输入侧（被 @ / 被拍 / 主人说话），行为回到旧版。"
+    },
+    "ignoreMin": {
+      "type": "number",
+      "label": "多久没人理算「落空」（分钟）",
+      "description": "默认 20。自己说完话超过这个时间仍无任何人发言，就结算成「落空」。调大 = 更宽容（不容易失落），调小 = 更敏感。低于 3 分钟会误伤「刚说完就有人接」的正常对话。"
+    },
+    "ignoreRepeatBoost": {
+      "type": "number",
+      "label": "连续落空几次后加倍",
+      "description": "默认 2。连续落空到这个次数后，低落的增量翻倍 —— 「说了好几次都没人要听」比「这一次没人接」更丧。设成很大的值等于关闭这个加强。"
+    },
+    "ignoredAffinityPenalty": {
+      "type": "number",
+      "label": "落空时扣多少关系分",
+      "description": "默认 1。落空时，给刚才在场的那位群友扣一点点好感度（0 = 不扣）。主人的分永不扣；没有记录的人自动跳过（不会凭空建卡）。这是「说了没人理」的长期留痕，数值刻意很小 —— 一次聊天留不下仇。"
+    },
+    "praiseEnabled": {
+      "type": "boolean",
+      "label": "被道谢/被肯定（灰度）",
+      "description": "默认关。开启后，自己说完话、紧接着有人道谢或夸奖（谢谢/厉害/靠谱等极小白名单）→ 开心 +4、得意 +3。先开着只记账、观察几天分布再决定要不要长期开 —— 关键词判定容易误伤，所以口径做得很窄。"
+    },
+    "askEnabled": {
+      "type": "boolean",
+      "label": "被追问（灰度）",
+      "description": "默认关。开启后，自己说完话、紧接着有人 @ 你问了一句 → 好奇 +6、开心 +2。同样先只记账观察。必须同时满足「问句」和「@了我」，光有问号可能是问别人。"
+    },
+    "behaviorGated": {
+      "type": "boolean",
+      "label": "心情影响说话条数",
+      "description": "默认开。倦怠或低落明显时，在这一轮的引导语里把「最多说 2 条」收紧为「最多说 1 条」。只改提示词、不动发送逻辑，零风险 —— 模型不遵守也只是回到原样。"
+    },
+    "previewAction": {
+      "type": "action",
+      "action": "previewEmotion",
+      "label": "预览它此刻会听到的那句话",
+      "description": "只读，不改任何状态。会告诉你现在的心境数值、最明显的情绪，以及这一轮会不会注入、注入的原文。"
+    },
+    "resetAction": {
+      "type": "action",
+      "action": "resetEmotion",
+      "label": "重置到基线",
+      "description": "把心境拉回基线、七根情绪清零、清空时间线。不改上面任何设置。"
+    }
+  }
+}

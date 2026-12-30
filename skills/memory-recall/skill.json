@@ -1,0 +1,55 @@
+{
+  "id": "memory-recall",
+  "name": "记忆回溯（翻旧账）",
+  "version": "1.2.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "把群聊历史当档案翻：给关键词就能搜出很久以前的时间块（时间 + 谁说的 + 原话片段），也能按天拉一段完整聊天记录。另有待办本：把「答应过要办」的事记下来，每轮自动出现在上下文里；以及常识库：把「这个群长期公认的」记成稳定的【我记得】长期记忆。数据全部来自本地 data/messages、memory-v2 索引与 data/knowledge，不联网。",
+  "author": "本地自建",
+  "enabledByDefault": true,
+  "requires": ["memory.search"],
+  "settings": {
+    "defaultLimit": 5,
+    "maxSnippets": 4,
+    "archiveLimit": 30
+  },
+  "configSchema": {
+    "defaultLimit": {
+      "type": "number",
+      "label": "默认返回几个时间块",
+      "description": "模型没指定 limit 时用这个值。1~12，默认 5。调大能看到更多旧事，但也更容易把不相干的碎片一起塞进上下文。"
+    },
+    "maxSnippets": {
+      "type": "number",
+      "label": "每个时间块带几句原话",
+      "description": "默认 4 句。太小看不出前因后果，太大等于把整小时灌进上下文。"
+    },
+    "archiveLimit": {
+      "type": "number",
+      "label": "按天翻记录时一页多少条",
+      "description": "默认 30 条，上限 80。翻很久以前某一天时，这是单次最多返回的原始消息条数。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "memory-recall-playbook",
+        "title": "翻旧账（记忆检索）",
+        "priority": 44,
+        "content": "群聊历史在本地有索引（按小时存档）。**只有这几种情况才翻**：① 有人问「上次」「前几天」「上个月」谁说过什么、那事后来怎样；② 需要很久以前的具体细节（链接、名字、约定、谁先起的头）；③ 有人在考古、翻旧账、问你记不记得。日常闲聊不要搜 —— 每轮都搜既慢又没必要，上下文里已经有的也别搜。\n\n用 `memory-recall__search`：query 给**关键词**，别整句话（梗名、人名、事件名，两三个词最准）。拿回来的是碎片（时间 + 说话人 + 原话），**要自己拼**：不要说「我搜到了」「记录显示」，像人回忆那样讲，记不清就说记不清。\n\n要按天看一整段（「那天到底聊了啥」）用 `memory-recall__archive`。搜索结果里的时间只是你自己判断新旧的依据，别念给群友听。"
+      },
+      {
+        "id": "memory-recall-todo",
+        "title": "待办本（答应过的事）",
+        "priority": 45,
+        "content": "你说「记一下」「记小本本」「回头帮你问」的时候，**必须真的调 `memory-recall__todo`（action=add）** —— 只说是没用的，不落盘下一轮就真忘了。记：答应别人的事、约好的时间、要回头跟进的事；不记：闲聊、情绪、别人的喜好（那些夜间自己会沉淀）。记完**不用复述**，插件每轮会把【未完待办】垫在你上下文里；办完了调 action=done 划掉，否则它会一直挂在你眼前。"
+      },
+      {
+        "id": "memory-recall-knowledge",
+        "title": "常识库（长期记住的群共识）",
+        "priority": 46,
+        "content": "群里反复出现的稳定共识值得记进常识库【我记得】：① 群昵称/外号的来历（「叫他 416 因为他 ID 开头」）；② 群规或默契（「别贴焦虑贴」「发图先说慎点」）；③ 某个梗在本群的固定含义；④ 被人纠正过的说法（「不是小红帽，是红斗篷」）。\n\n用 `memory-recall__knowledge`（action=add）记。**只在确实稳定、确实长期有效时才记**——一次性的、有日期的、别人的私事用待办或事实，别往常识库塞。记错了可以 action=list 看 id 再 remove 删掉。"
+      }
+    ]
+  }
+}
